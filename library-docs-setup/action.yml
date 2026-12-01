@@ -13,3 +13,8 @@ runs:
     - name: Install MkDocs and mike
       shell: bash
       run: python -m pip install mkdocs-material==9.7.7 mike==2.2.0
+    - name: Expose shared documentation assets
+      shell: bash
+      env:
+        ASSETS: ${{ github.action_path }}/assets
+      run: echo "STM32DUINO_DOCS_ASSETS=$ASSETS" >> "$GITHUB_ENV"

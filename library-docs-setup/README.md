@@ -4,6 +4,22 @@ Installs the tools required to build a library documentation: Python 3, Doxygen,
 
 The tools versions are pinned in [action.yml](action.yml), so every library uses the same ones.
 
+## Shared documentation assets
+
+The action also provides the files used by the Doxygen HTML output, in [assets](assets):
+
+* `html-header.html`: Doxygen header with the link to the STM32duino documentation and the version selector.
+* `version-selector.js`: fills the version selector from the `versions.json` published by mike. The library name is taken from the site URL (`/<Library>/<version>/`), so the file is the same for every library.
+
+The action exports their directory in the `STM32DUINO_DOCS_ASSETS` environment variable. The reusable workflows append the following to the library `Doxyfile` when running Doxygen, so libraries must **not** store these files nor set `HTML_HEADER` / `HTML_EXTRA_FILES` themselves:
+
+```text
+HTML_HEADER = $STM32DUINO_DOCS_ASSETS/html-header.html
+HTML_EXTRA_FILES += $STM32DUINO_DOCS_ASSETS/version-selector.js
+```
+
+A local `doxygen Doxyfile` therefore uses the default Doxygen header (no version selector), which is enough to preview the API pages.
+
 ## Inputs
 
 None.
@@ -14,7 +30,12 @@ None.
 steps:
   - uses: actions/checkout@v7
   - uses: stm32duino/actions/library-docs-setup@main
-  - run: doxygen Doxyfile
+  - run: |
+      {
+        cat Doxyfile
+        printf '\nHTML_HEADER = %s/html-header.html\n' "$STM32DUINO_DOCS_ASSETS"
+        printf 'HTML_EXTRA_FILES += %s/version-selector.js\n' "$STM32DUINO_DOCS_ASSETS"
+      } | doxygen -
   - run: mkdocs build --strict
 ```
 

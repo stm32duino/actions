@@ -20,6 +20,8 @@ HTML_EXTRA_FILES += $STM32DUINO_DOCS_ASSETS/version-selector.js
 
 A local `doxygen Doxyfile` therefore uses the default Doxygen header (no version selector), which is enough to preview the API pages.
 
+The header follows the structure of Doxygen 1.9.x, the version installed by `apt` on Ubuntu 24.04. The reusable workflows therefore run on `ubuntu-24.04` instead of `ubuntu-latest` (Ubuntu 26.04 installs Doxygen 1.15, which needs a different header). Moving to a newer runner requires regenerating `assets/html-header.html` with `doxygen -w html` for that Doxygen version.
+
 ## Inputs
 
 None.

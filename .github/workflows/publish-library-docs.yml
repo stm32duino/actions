@@ -21,7 +21,16 @@ jobs:
         with:
           fetch-depth: 0
       - uses: stm32duino/actions/library-docs-setup@main
-      - run: doxygen "${{ inputs.doxyfile }}"
+      - name: Build Doxygen documentation
+        env:
+          DOXYFILE: ${{ inputs.doxyfile }}
+        # The shared header and version selector are appended to the library configuration.
+        run: |
+          {
+            cat "$DOXYFILE"
+            printf '\nHTML_HEADER = %s/html-header.html\n' "$STM32DUINO_DOCS_ASSETS"
+            printf 'HTML_EXTRA_FILES += %s/version-selector.js\n' "$STM32DUINO_DOCS_ASSETS"
+          } | doxygen -
       - name: Configure Git author
         run: |
           git config user.name "github-actions[bot]"
